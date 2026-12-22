@@ -20,6 +20,7 @@ import {
   generateProceduralPalette,
   type AccentStrategy,
 } from '../utils/colorEngine';
+import { evaluateDesignScore } from '../utils/designScore';
 
 const ACCENT_STRATEGIES: Array<{ id: AccentStrategy; label: string }> = [
   { id: 'vibrant-complement', label: 'Complement' },
@@ -31,6 +32,7 @@ const ACCENT_STRATEGIES: Array<{ id: AccentStrategy; label: string }> = [
 
 interface Props {
   customCodeType: 'html' | 'canvas';
+  customCode?: string;
   onLoadSample: (type: 'html' | 'canvas') => void;
   onOpenExamples: () => void;
   onOpenFonts?: () => void;
@@ -54,6 +56,7 @@ interface Props {
 
 export const Sidebar: React.FC<Props> = ({
   customCodeType,
+  customCode = '',
   onLoadSample,
   onOpenExamples,
   onOpenFonts,
@@ -80,12 +83,16 @@ export const Sidebar: React.FC<Props> = ({
   const [seedColor, setSeedColor] = useState<string>('#1e293b');
   const [accentStrategy, setAccentStrategy] = useState<AccentStrategy>('vibrant-complement');
   const [showWcagHelp, setShowWcagHelp] = useState<boolean>(false);
+  const [showScoreTips, setShowScoreTips] = useState<boolean>(false);
   const currentTab = activeTab ?? internalTab;
 
   const activeContrast = currentTheme
     ? calculateContrastRatio(currentTheme.text, currentTheme.background)
     : 0;
   const contrastGrade = activeContrast >= 7 ? 'AAA' : activeContrast >= 4.5 ? 'AA' : 'Low';
+  const designScore = currentTheme
+    ? evaluateDesignScore(customCode, customCodeType, currentTheme)
+    : null;
 
   const handleGeneratePalette = () => {
     if (!onSelectTheme) return;
@@ -265,38 +272,79 @@ export const Sidebar: React.FC<Props> = ({
                       </p>
                     </div>
                   )}
-                  <div className="aar-u-flex aar-u-items-center aar-u-gap-2">
-                    <input
-                      type="color"
-                      value={seedColor}
-                      onChange={(e) => setSeedColor(e.target.value)}
-                      aria-label="Seed background color"
-                      title="Pick a base background color"
-                      className="aar-u-w-8 aar-u-h-7 aar-u-p-0 aar-u-border-0 aar-u-bg-transparent aar-u-cursor-pointer aar-u-shrink-0"
-                    />
-                    <select
-                      value={accentStrategy}
-                      onChange={(e) => setAccentStrategy(e.target.value as AccentStrategy)}
-                      aria-label="Accent harmony strategy"
-                      className="aar-input aar-u-flex-1 aar-u-text-xs"
-                    >
-                      {ACCENT_STRATEGIES.map((strategy) => (
-                        <option key={strategy.id} value={strategy.id}>
-                          {strategy.label}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={handleGeneratePalette}
-                      className="aar-button"
-                      data-variant="primary"
-                      data-size="sm"
-                      title="Generate WCAG-safe palette from base color"
-                    >
-                      Apply
-                    </button>
+                  <div className="aar-stack" data-gap="1">
+                    <span className="aar-u-text-xs aar-u-font-mono aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">
+                      Custom Theme (Base + Harmony)
+                    </span>
+                    <div className="aar-u-flex aar-u-items-center aar-u-gap-2">
+                      <input
+                        type="color"
+                        value={seedColor}
+                        onChange={(e) => setSeedColor(e.target.value)}
+                        aria-label="Seed background color"
+                        title="Pick a base background color"
+                        className="aar-u-w-8 aar-u-h-7 aar-u-p-0 aar-u-border-0 aar-u-bg-transparent aar-u-cursor-pointer aar-u-shrink-0"
+                      />
+                      <select
+                        value={accentStrategy}
+                        onChange={(e) => setAccentStrategy(e.target.value as AccentStrategy)}
+                        aria-label="Accent harmony strategy"
+                        className="aar-input aar-u-flex-1 aar-u-text-xs"
+                      >
+                        {ACCENT_STRATEGIES.map((strategy) => (
+                          <option key={strategy.id} value={strategy.id}>
+                            {strategy.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={handleGeneratePalette}
+                        className="aar-button"
+                        data-variant="primary"
+                        data-size="sm"
+                        title="Generate WCAG-safe palette from base color"
+                      >
+                        Apply
+                      </button>
+                    </div>
                   </div>
+
+                  {/* Deterministic Design Score */}
+                  {designScore && (
+                    <div className="aar-u-pt-2 aar-stack" data-gap="1">
+                      <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
+                        <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">Design Score</span>
+                        <button
+                          type="button"
+                          onClick={() => setShowScoreTips((prev) => !prev)}
+                          aria-expanded={showScoreTips}
+                          className="aar-badge"
+                          title="Click to inspect breakdown and improvement tips"
+                        >
+                          {designScore.total}/100 · {designScore.grade}
+                        </button>
+                      </div>
+                      {showScoreTips && (
+                        <div className="aar-u-p-2.5 aar-u-rounded aar-u-bg-surface-subtle aar-u-text-xs aar-stack" data-gap="1">
+                          <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-font-mono aar-u-text-text-muted">
+                            <span>Color {designScore.breakdown.contrast}/35</span>
+                            <span>Type {designScore.breakdown.typography}/35</span>
+                            <span>Layout {designScore.breakdown.layout}/30</span>
+                          </div>
+                          {designScore.tips.length > 0 ? (
+                            <ul className="aar-u-text-text-muted aar-stack" data-gap="1">
+                              {designScore.tips.map((tip) => (
+                                <li key={tip}>• {tip}</li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="aar-u-text-text-muted">Looks sharp — strong contrast, hierarchy, and safe-zone spacing.</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

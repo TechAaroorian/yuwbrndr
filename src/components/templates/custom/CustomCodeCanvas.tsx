@@ -92,7 +92,8 @@ export const CustomCodeCanvas: React.FC<Props> = ({
     `;
 
     const baseFontSize = Math.round(16 * (fontScale || 1.0) * 100) / 100;
-    const base = `html{font-size:${baseFontSize}px;--font-scale:${fontScale || 1.0}}html,body{width:100%;height:100%;margin:0;overflow:hidden}*{box-sizing:border-box}body{${background}color:${theme.text};}`;
+    const themeVars = `:root{--yb-bg:${theme.background};--yb-surface:${theme.surface};--yb-text:${theme.text};--yb-muted:${theme.muted};--yb-primary:${theme.primary};--yb-secondary:${theme.secondary};--yb-accent:${theme.accent};--yb-border:${theme.border};}`;
+    const base = `${themeVars}html{font-size:${baseFontSize}px;--font-scale:${fontScale || 1.0}}html,body{width:100%;height:100%;margin:0;overflow:hidden}*{box-sizing:border-box}body{${background}color:${theme.text};}`;
 
     const isDark = theme.id !== 'minimalist';
     const htmlThemeAttrs = `class="${isDark ? 'dark' : ''}" data-theme="${isDark ? 'dark' : 'light'}"`;
@@ -243,7 +244,7 @@ export const CustomCodeCanvas: React.FC<Props> = ({
         catch(error){ send('export-error',{requestId:event.data.requestId,message:error instanceof Error?error.message:String(error)}); }
       }});
     </script></body></html>`;
-  }, [code, codeType, fontScale, frameId, height, runtimeCss, theme.background, theme.id, theme.text, useAsBackground, userImage, width]);
+  }, [code, codeType, fontScale, frameId, height, runtimeCss, theme.accent, theme.background, theme.border, theme.id, theme.muted, theme.primary, theme.secondary, theme.surface, theme.text, useAsBackground, userImage, width]);
 
   if (isEmpty) {
     return (

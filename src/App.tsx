@@ -847,6 +847,7 @@ export function App() {
         >
           <Sidebar
             customCodeType={customCodeType}
+            customCode={customCode}
             onLoadSample={handleLoadSample}
             onOpenExamples={() => setIsExamplesOpen(true)}
             onOpenFonts={() => setIsFontsOpen(true)}
