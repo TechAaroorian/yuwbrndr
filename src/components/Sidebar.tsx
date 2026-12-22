@@ -14,6 +14,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { UploadedAsset, ColorTheme, COLOR_THEMES } from '../types/studio';
+import {
+  calculateContrastRatio,
+  generateProceduralPalette,
+  type AccentStrategy,
+} from '../utils/colorEngine';
+
+const ACCENT_STRATEGIES: Array<{ id: AccentStrategy; label: string }> = [
+  { id: 'vibrant-complement', label: 'Complement' },
+  { id: 'analogous', label: 'Analogous' },
+  { id: 'monochrome', label: 'Mono' },
+  { id: 'gold-ochre', label: 'Ochre' },
+  { id: 'emerald', label: 'Emerald' },
+];
 
 interface Props {
   customCodeType: 'html' | 'canvas';
@@ -63,7 +76,31 @@ export const Sidebar: React.FC<Props> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [internalTab, setInternalTab] = useState<'templates' | 'assets'>('templates');
+  const [seedColor, setSeedColor] = useState<string>('#1e293b');
+  const [accentStrategy, setAccentStrategy] = useState<AccentStrategy>('vibrant-complement');
   const currentTab = activeTab ?? internalTab;
+
+  const activeContrast = currentTheme
+    ? calculateContrastRatio(currentTheme.text, currentTheme.background)
+    : 0;
+  const contrastGrade = activeContrast >= 7 ? 'AAA' : activeContrast >= 4.5 ? 'AA' : 'Low';
+
+  const handleGeneratePalette = () => {
+    if (!onSelectTheme) return;
+    const palette = generateProceduralPalette(seedColor, { accentStrategy });
+    onSelectTheme({
+      id: `custom-${seedColor.replace('#', '')}-${accentStrategy}`,
+      name: `Custom ${seedColor.toUpperCase()}`,
+      primary: palette.accent,
+      secondary: palette.borderAccent,
+      accent: palette.accent,
+      background: palette.background,
+      surface: palette.surface,
+      border: palette.border,
+      text: palette.textPrimary,
+      muted: palette.textMuted,
+    });
+  };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && onAddAssets) {
@@ -184,6 +221,51 @@ export const Sidebar: React.FC<Props> = ({
                       data-size="sm"
                     />
                   ))}
+                </div>
+
+                {/* Procedural Palette Generator & Live WCAG Contrast */}
+                <div className="aar-u-pt-2 aar-stack" data-gap="2">
+                  <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
+                    <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">WCAG Contrast</span>
+                    <span
+                      className="aar-badge"
+                      title={`Text (${currentTheme.text}) vs Background (${currentTheme.background})`}
+                    >
+                      {activeContrast.toFixed(1)}:1 · {contrastGrade}
+                    </span>
+                  </div>
+                  <div className="aar-u-flex aar-u-items-center aar-u-gap-2">
+                    <input
+                      type="color"
+                      value={seedColor}
+                      onChange={(e) => setSeedColor(e.target.value)}
+                      aria-label="Seed background color"
+                      title="Pick a base background color"
+                      className="aar-u-w-8 aar-u-h-7 aar-u-p-0 aar-u-border-0 aar-u-bg-transparent aar-u-cursor-pointer aar-u-shrink-0"
+                    />
+                    <select
+                      value={accentStrategy}
+                      onChange={(e) => setAccentStrategy(e.target.value as AccentStrategy)}
+                      aria-label="Accent harmony strategy"
+                      className="aar-input aar-u-flex-1 aar-u-text-xs"
+                    >
+                      {ACCENT_STRATEGIES.map((strategy) => (
+                        <option key={strategy.id} value={strategy.id}>
+                          {strategy.label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleGeneratePalette}
+                      className="aar-button"
+                      data-variant="primary"
+                      data-size="sm"
+                      title="Generate WCAG-safe palette from base color"
+                    >
+                      Apply
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
