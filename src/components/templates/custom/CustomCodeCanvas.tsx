@@ -57,10 +57,15 @@ export const CustomCodeCanvas: React.FC<Props> = ({
     if (codeType !== 'html') {
       return () => { active = false; };
     }
-    generateRuntimeUtilityCss(code)
-      .then((css) => { if (active) setRuntimeCss(css); })
-      .catch((error) => { if (active) setRenderError(`Utility CSS: ${String(error)}`); });
-    return () => { active = false; };
+    const timer = window.setTimeout(() => {
+      generateRuntimeUtilityCss(code)
+        .then((css) => { if (active) setRuntimeCss(css); })
+        .catch((error) => { if (active) setRenderError(`Utility CSS: ${String(error)}`); });
+    }, 120);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [code, codeType]);
 
   const srcDoc = useMemo(() => {
