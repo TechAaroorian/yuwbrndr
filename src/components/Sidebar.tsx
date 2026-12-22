@@ -210,144 +210,155 @@ export const Sidebar: React.FC<Props> = ({
               Start with a sample
             </button>
 
-            {/* Canvas Art Theme Palette */}
-            {currentTheme && onSelectTheme && (
-              <div className="aar-u-pt-2.5 aar-u-mt-1 aar-stack" data-gap="2">
-                <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono aar-u-text-text-muted">
-                  <span className="aar-u-uppercase aar-u-tracking-wider">Canvas Palette</span>
-                  <span className="aar-u-text-primary aar-u-font-bold">{currentTheme.name}</span>
+            {/* Deterministic Design Score — works on every design */}
+            {designScore && (
+              <div className="aar-u-pt-2.5 aar-u-mt-1 aar-stack" data-gap="1">
+                <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
+                  <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">Design Score</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowScoreTips((prev) => !prev)}
+                    aria-expanded={showScoreTips}
+                    className="aar-badge"
+                    title="Click to inspect breakdown and improvement tips"
+                  >
+                    {designScore.total}/100 · {designScore.grade}
+                  </button>
                 </div>
-                <div className="aar-u-grid aar-u-grid-cols-5 aar-u-gap-1.5">
-                  {Object.values(COLOR_THEMES).map((th) => (
-                    <button
-                      key={th.id}
-                      onClick={() => onSelectTheme(th)}
-                      className={`aar-swatch aar-button aar-u-flex aar-u-justify-center ${
-                        th.id === currentTheme.id ? 'aar-u-ring-2 aar-u-scale-105 ' : ''
-                      }`}
-                      style={{ '--aar-swatch-color': th.primary } as React.CSSProperties}
-                      title={th.name}
-                      data-size="sm"
-                    />
-                  ))}
-                </div>
-
-                {/* Procedural Palette Generator & Live WCAG Contrast */}
-                <div className="aar-u-pt-2 aar-stack" data-gap="2">
-                  <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
-                    <div className="aar-u-flex aar-u-items-center aar-u-gap-1">
-                      <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">WCAG Contrast</span>
-                      <button
-                        type="button"
-                        onClick={() => setShowWcagHelp((prev) => !prev)}
-                        aria-expanded={showWcagHelp}
-                        aria-label="What is WCAG contrast?"
-                        title="Explain WCAG contrast grades"
-                        className="aar-icon-button"
-                        data-variant="quiet"
-                        data-size="sm"
-                      >
-                        <HelpCircle className="aar-u-w-3.5 aar-u-h-3.5 aar-text-muted" />
-                      </button>
+                {showScoreTips && (
+                  <div className="aar-u-p-2.5 aar-u-rounded aar-u-bg-surface-subtle aar-u-text-xs aar-stack" data-gap="1">
+                    <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-font-mono aar-u-text-text-muted">
+                      <span>Color {designScore.breakdown.contrast}/35</span>
+                      <span>Type {designScore.breakdown.typography}/35</span>
+                      <span>Layout {designScore.breakdown.layout}/30</span>
                     </div>
-                    <span
-                      className="aar-badge"
-                      title={`Text (${currentTheme.text}) vs Background (${currentTheme.background})`}
-                    >
-                      {activeContrast.toFixed(1)}:1 · {contrastGrade}
-                    </span>
-                  </div>
-                  {showWcagHelp && (
-                    <div className="aar-u-p-2.5 aar-u-rounded aar-u-bg-surface-subtle aar-u-text-xs aar-stack" data-gap="1">
-                      <p className="aar-u-leading-snug">
-                        Measures text-to-background readability (<strong>1:1</strong> to <strong>21:1</strong>) so slides stay legible on mobile feeds.
-                      </p>
+                    {designScore.tips.length > 0 ? (
                       <ul className="aar-u-text-text-muted aar-stack" data-gap="1">
-                        <li><strong>AAA (7.0:1+)</strong> — Best readability everywhere</li>
-                        <li><strong>AA (4.5:1+)</strong> — Standard minimum for body text</li>
-                        <li><strong>Low (&lt; 4.5:1)</strong> — Hard to read; try a darker/lighter pair</li>
-                      </ul>
-                      <p className="aar-u-text-text-muted aar-u-leading-snug">
-                        Pick any base color below and click <strong>Apply</strong> to auto-generate a high-contrast theme.
-                      </p>
-                    </div>
-                  )}
-                  <div className="aar-stack" data-gap="1">
-                    <span className="aar-u-text-xs aar-u-font-mono aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">
-                      Custom Theme (Base + Harmony)
-                    </span>
-                    <div className="aar-u-flex aar-u-items-center aar-u-gap-2">
-                      <input
-                        type="color"
-                        value={seedColor}
-                        onChange={(e) => setSeedColor(e.target.value)}
-                        aria-label="Seed background color"
-                        title="Pick a base background color"
-                        className="aar-u-w-8 aar-u-h-7 aar-u-p-0 aar-u-border-0 aar-u-bg-transparent aar-u-cursor-pointer aar-u-shrink-0"
-                      />
-                      <select
-                        value={accentStrategy}
-                        onChange={(e) => setAccentStrategy(e.target.value as AccentStrategy)}
-                        aria-label="Accent harmony strategy"
-                        className="aar-input aar-u-flex-1 aar-u-text-xs"
-                      >
-                        {ACCENT_STRATEGIES.map((strategy) => (
-                          <option key={strategy.id} value={strategy.id}>
-                            {strategy.label}
-                          </option>
+                        {designScore.tips.map((tip) => (
+                          <li key={tip}>• {tip}</li>
                         ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={handleGeneratePalette}
-                        className="aar-button"
-                        data-variant="primary"
-                        data-size="sm"
-                        title="Generate WCAG-safe palette from base color"
-                      >
-                        Apply
-                      </button>
-                    </div>
+                      </ul>
+                    ) : (
+                      <p className="aar-u-text-text-muted">Looks sharp — strong contrast, hierarchy, and safe-zone spacing.</p>
+                    )}
                   </div>
-
-                  {/* Deterministic Design Score */}
-                  {designScore && (
-                    <div className="aar-u-pt-2 aar-stack" data-gap="1">
-                      <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
-                        <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">Design Score</span>
-                        <button
-                          type="button"
-                          onClick={() => setShowScoreTips((prev) => !prev)}
-                          aria-expanded={showScoreTips}
-                          className="aar-badge"
-                          title="Click to inspect breakdown and improvement tips"
-                        >
-                          {designScore.total}/100 · {designScore.grade}
-                        </button>
-                      </div>
-                      {showScoreTips && (
-                        <div className="aar-u-p-2.5 aar-u-rounded aar-u-bg-surface-subtle aar-u-text-xs aar-stack" data-gap="1">
-                          <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-font-mono aar-u-text-text-muted">
-                            <span>Color {designScore.breakdown.contrast}/35</span>
-                            <span>Type {designScore.breakdown.typography}/35</span>
-                            <span>Layout {designScore.breakdown.layout}/30</span>
-                          </div>
-                          {designScore.tips.length > 0 ? (
-                            <ul className="aar-u-text-text-muted aar-stack" data-gap="1">
-                              {designScore.tips.map((tip) => (
-                                <li key={tip}>• {tip}</li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="aar-u-text-text-muted">Looks sharp — strong contrast, hierarchy, and safe-zone spacing.</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             )}
+
+            {/* Canvas Backdrop / Theme Palette */}
+            {currentTheme && onSelectTheme && (() => {
+              const usesOwnColors = Boolean(designScore?.hasHardcodedColors && !designScore.usesThemeVars);
+              return (
+                <div className="aar-u-pt-2.5 aar-u-mt-1 aar-stack" data-gap="2">
+                  <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono aar-u-text-text-muted">
+                    <span className="aar-u-uppercase aar-u-tracking-wider">
+                      {usesOwnColors ? 'Canvas Backdrop' : 'Canvas Palette'}
+                    </span>
+                    <span className="aar-u-text-primary aar-u-font-bold">{currentTheme.name}</span>
+                  </div>
+                  <div className="aar-u-grid aar-u-grid-cols-5 aar-u-gap-1.5">
+                    {Object.values(COLOR_THEMES).map((th) => (
+                      <button
+                        key={th.id}
+                        onClick={() => onSelectTheme(th)}
+                        className={`aar-swatch aar-button aar-u-flex aar-u-justify-center ${
+                          th.id === currentTheme.id ? 'aar-u-ring-2 aar-u-scale-105 ' : ''
+                        }`}
+                        style={{ '--aar-swatch-color': th.primary } as React.CSSProperties}
+                        title={th.name}
+                        data-size="sm"
+                      />
+                    ))}
+                  </div>
+
+                  {usesOwnColors ? (
+                    <p className="aar-u-text-xs aar-u-text-text-muted aar-u-leading-snug">
+                      This design sets its own colors, so swatches only affect transparent backdrop areas. Use <code>var(--yb-bg)</code> for 1-click re-theming.
+                    </p>
+                  ) : (
+                    /* Procedural Palette Generator & Live WCAG Contrast (shown when theme applies) */
+                    <div className="aar-u-pt-2 aar-stack" data-gap="2">
+                      <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
+                        <div className="aar-u-flex aar-u-items-center aar-u-gap-1">
+                          <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">WCAG Contrast</span>
+                          <button
+                            type="button"
+                            onClick={() => setShowWcagHelp((prev) => !prev)}
+                            aria-expanded={showWcagHelp}
+                            aria-label="What is WCAG contrast?"
+                            title="Explain WCAG contrast grades"
+                            className="aar-icon-button"
+                            data-variant="quiet"
+                            data-size="sm"
+                          >
+                            <HelpCircle className="aar-u-w-3.5 aar-u-h-3.5 aar-text-muted" />
+                          </button>
+                        </div>
+                        <span
+                          className="aar-badge"
+                          title={`Text (${currentTheme.text}) vs Background (${currentTheme.background})`}
+                        >
+                          {activeContrast.toFixed(1)}:1 · {contrastGrade}
+                        </span>
+                      </div>
+                      {showWcagHelp && (
+                        <div className="aar-u-p-2.5 aar-u-rounded aar-u-bg-surface-subtle aar-u-text-xs aar-stack" data-gap="1">
+                          <p className="aar-u-leading-snug">
+                            Measures text-to-background readability (<strong>1:1</strong> to <strong>21:1</strong>) so slides stay legible on mobile feeds.
+                          </p>
+                          <ul className="aar-u-text-text-muted aar-stack" data-gap="1">
+                            <li><strong>AAA (7.0:1+)</strong> — Best readability everywhere</li>
+                            <li><strong>AA (4.5:1+)</strong> — Standard minimum for body text</li>
+                            <li><strong>Low (&lt; 4.5:1)</strong> — Hard to read; try a darker/lighter pair</li>
+                          </ul>
+                          <p className="aar-u-text-text-muted aar-u-leading-snug">
+                            Pick any base color below and click <strong>Apply</strong> to auto-generate a high-contrast theme.
+                          </p>
+                        </div>
+                      )}
+                      <div className="aar-stack" data-gap="1">
+                        <span className="aar-u-text-xs aar-u-font-mono aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">
+                          Custom Theme (Base + Harmony)
+                        </span>
+                        <div className="aar-u-flex aar-u-items-center aar-u-gap-2">
+                          <input
+                            type="color"
+                            value={seedColor}
+                            onChange={(e) => setSeedColor(e.target.value)}
+                            aria-label="Seed background color"
+                            title="Pick a base background color"
+                            className="aar-u-w-8 aar-u-h-7 aar-u-p-0 aar-u-border-0 aar-u-bg-transparent aar-u-cursor-pointer aar-u-shrink-0"
+                          />
+                          <select
+                            value={accentStrategy}
+                            onChange={(e) => setAccentStrategy(e.target.value as AccentStrategy)}
+                            aria-label="Accent harmony strategy"
+                            className="aar-input aar-u-flex-1 aar-u-text-xs"
+                          >
+                            {ACCENT_STRATEGIES.map((strategy) => (
+                              <option key={strategy.id} value={strategy.id}>
+                                {strategy.label}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={handleGeneratePalette}
+                            className="aar-button"
+                            data-variant="primary"
+                            data-size="sm"
+                            title="Generate WCAG-safe palette from base color"
+                          >
+                            Apply
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         )}
 
