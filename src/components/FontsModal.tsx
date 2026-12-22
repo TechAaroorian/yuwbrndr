@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { 
-  X, 
-  Type, 
-  Copy, 
-  Check, 
-  Sparkles, 
+import {
+  X,
+  Type,
+  Copy,
+  Check,
   Search,
-  Code2,
-  SlidersHorizontal,
-  ExternalLink
+  Code2
 } from 'lucide-react';
 import { OPEN_SOURCE_FONTS, OpenSourceFont } from '../utils/fontsCatalog';
 

@@ -1,4 +1,4 @@
-import { generateProceduralPalette, calculateContrastRatio } from './colorEngine';
+import { generateProceduralPalette } from './colorEngine';
 import { balanceTextLines, computeOptimalFontSize, computeDiscreteLedgerGeometry } from './layoutEngine';
 
 console.log('\n======================================================');

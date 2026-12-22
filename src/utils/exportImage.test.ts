@@ -169,11 +169,16 @@ describe('exportImage utility', () => {
       },
     } as unknown as HTMLElement;
 
-    await expect(
-      exportElementAsPng(mockContainer, {
-        scale: 1,
-        fileName: 'err.png',
-      })
-    ).rejects.toThrow('Canvas is tainted by insecure asset');
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(
+        exportElementAsPng(mockContainer, {
+          scale: 1,
+          fileName: 'err.png',
+        })
+      ).rejects.toThrow('Canvas is tainted by insecure asset');
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
   });
 });

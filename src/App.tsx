@@ -77,10 +77,13 @@ export function App() {
           const parsed = parseInt(saved, 10);
           if (!isNaN(parsed) && parsed >= 320 && parsed <= 1200) return parsed;
         }
-      } catch (_) {}
+      } catch {
+        // Ignore storage read errors
+      }
     }
     return 480;
   });
+  const editorWidthRef = useRef(editorWidth);
   const [isEditorWide, setIsEditorWide] = useState<boolean>(false);
   const [isResizingEditor, setIsResizingEditor] = useState<boolean>(false);
 
@@ -88,13 +91,14 @@ export function App() {
     e.preventDefault();
     setIsResizingEditor(true);
     const startX = e.clientX;
-    const startWidth = editorWidth;
+    const startWidth = editorWidthRef.current;
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
       const deltaX = startX - moveEvent.clientX; // Dragging left increases inspector width
       const maxWidth = Math.max(400, window.innerWidth - 280);
-      const newWidth = Math.min(Math.max(320, startWidth + deltaX), maxWidth);
-      setEditorWidth(Math.round(newWidth));
+      const newWidth = Math.round(Math.min(Math.max(320, startWidth + deltaX), maxWidth));
+      editorWidthRef.current = newWidth;
+      setEditorWidth(newWidth);
     };
 
     const handleMouseUp = () => {
@@ -102,20 +106,25 @@ export function App() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
       try {
-        localStorage.setItem('yuwbrndr-editor-width', String(editorWidth));
-      } catch (_) {}
+        localStorage.setItem('yuwbrndr-editor-width', String(editorWidthRef.current));
+      } catch {
+        // Ignore storage write errors
+      }
     };
 
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleMouseUp);
-  }, [editorWidth]);
+  }, []);
 
   const handleSetEditorWidth = useCallback((w: number) => {
     setIsEditorWide(false);
+    editorWidthRef.current = w;
     setEditorWidth(w);
     try {
       localStorage.setItem('yuwbrndr-editor-width', String(w));
-    } catch (_) {}
+    } catch {
+      // Ignore storage write errors
+    }
   }, []);
 
   // Global keyboard shortcuts (Ctrl+B / Cmd+B for sidebar)

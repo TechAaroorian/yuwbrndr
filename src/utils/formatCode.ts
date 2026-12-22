@@ -9,7 +9,7 @@ export function formatHtml(html: string): string {
   // Normalize spaces and clean up newlines around tags
   const tokens = html
     .replace(/>\s*</g, '><')
-    .replace(/<(?:\/?)(?:[a-zA-Z0-9\-]+)[^>]*>/g, (m) => `\n${m}\n`)
+    .replace(/<(?:\/?)(?:[a-zA-Z0-9-]+)[^>]*>/g, (m) => `\n${m}\n`)
     .split('\n')
     .filter((line) => line.trim().length > 0);
 
@@ -30,7 +30,7 @@ export function formatHtml(html: string): string {
       result += tab.repeat(indent) + token + '\n';
     } else if (token.startsWith('<')) {
       // Check if self-closing or void tag
-      const match = token.match(/^<([a-zA-Z0-9\-]+)/);
+      const match = token.match(/^<([a-zA-Z0-9-]+)/);
       const tagName = match ? match[1].toLowerCase() : '';
       const isSelfClosing = token.endsWith('/>') || voidTags.has(tagName);
 

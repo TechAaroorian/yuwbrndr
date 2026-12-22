@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-export const layoutDecisions = [
+const layoutDecisions = [
   ['Canvas first', 'The output is the task. A large, uninterrupted preview lets you judge composition before changing implementation details.'],
   ['One supporting dock', 'Code, Templates and Assets are ways to work on the same design. Sharing one region reduces competing panels and leaves more room for the result.'],
   ['Task header', 'Graphic or Slides changes the document model. Export completes the task, so it is the strongest command. Preferences, sharing and help stay in Studio actions.'],

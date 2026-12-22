@@ -151,7 +151,7 @@ export function buildYuwbrndrAiPrompt(options: AiPromptOptions): string {
   } = options;
 
   const archetypeInfo = ARCHETYPE_LABELS[styleArchetype];
-  const detectedIntent = detectPromptIntent(userInstruction, intent);
+  const _detectedIntent = detectPromptIntent(userInstruction, intent);
   const isUrlInstruction = /https?:\/\/[^\s]+/i.test(userInstruction.trim());
   const isBulletPoints = /^\s*[-*•]\s+/m.test(userInstruction.trim());
 
