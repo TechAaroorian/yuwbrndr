@@ -12,6 +12,7 @@ import {
   Type,
   Smile,
   Sparkles,
+  HelpCircle,
 } from 'lucide-react';
 import { UploadedAsset, ColorTheme, COLOR_THEMES } from '../types/studio';
 import {
@@ -78,6 +79,7 @@ export const Sidebar: React.FC<Props> = ({
   const [internalTab, setInternalTab] = useState<'templates' | 'assets'>('templates');
   const [seedColor, setSeedColor] = useState<string>('#1e293b');
   const [accentStrategy, setAccentStrategy] = useState<AccentStrategy>('vibrant-complement');
+  const [showWcagHelp, setShowWcagHelp] = useState<boolean>(false);
   const currentTab = activeTab ?? internalTab;
 
   const activeContrast = currentTheme
@@ -226,7 +228,21 @@ export const Sidebar: React.FC<Props> = ({
                 {/* Procedural Palette Generator & Live WCAG Contrast */}
                 <div className="aar-u-pt-2 aar-stack" data-gap="2">
                   <div className="aar-u-flex aar-u-items-center aar-u-justify-between aar-u-text-xs aar-u-font-mono">
-                    <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">WCAG Contrast</span>
+                    <div className="aar-u-flex aar-u-items-center aar-u-gap-1">
+                      <span className="aar-u-text-text-muted aar-u-uppercase aar-u-tracking-wider">WCAG Contrast</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowWcagHelp((prev) => !prev)}
+                        aria-expanded={showWcagHelp}
+                        aria-label="What is WCAG contrast?"
+                        title="Explain WCAG contrast grades"
+                        className="aar-icon-button"
+                        data-variant="quiet"
+                        data-size="sm"
+                      >
+                        <HelpCircle className="aar-u-w-3.5 aar-u-h-3.5 aar-text-muted" />
+                      </button>
+                    </div>
                     <span
                       className="aar-badge"
                       title={`Text (${currentTheme.text}) vs Background (${currentTheme.background})`}
@@ -234,6 +250,21 @@ export const Sidebar: React.FC<Props> = ({
                       {activeContrast.toFixed(1)}:1 · {contrastGrade}
                     </span>
                   </div>
+                  {showWcagHelp && (
+                    <div className="aar-u-p-2.5 aar-u-rounded aar-u-bg-surface-subtle aar-u-text-xs aar-stack" data-gap="1">
+                      <p className="aar-u-leading-snug">
+                        Measures text-to-background readability (<strong>1:1</strong> to <strong>21:1</strong>) so slides stay legible on mobile feeds.
+                      </p>
+                      <ul className="aar-u-text-text-muted aar-stack" data-gap="1">
+                        <li><strong>AAA (7.0:1+)</strong> — Best readability everywhere</li>
+                        <li><strong>AA (4.5:1+)</strong> — Standard minimum for body text</li>
+                        <li><strong>Low (&lt; 4.5:1)</strong> — Hard to read; try a darker/lighter pair</li>
+                      </ul>
+                      <p className="aar-u-text-text-muted aar-u-leading-snug">
+                        Pick any base color below and click <strong>Apply</strong> to auto-generate a high-contrast theme.
+                      </p>
+                    </div>
+                  )}
                   <div className="aar-u-flex aar-u-items-center aar-u-gap-2">
                     <input
                       type="color"
