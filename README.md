@@ -18,7 +18,7 @@
   <a href="https://github.com/TechAaroorian/yuwbrndr/network/members"><img src="https://img.shields.io/github/forks/TechAaroorian/yuwbrndr?style=flat-square&logo=github&color=8b5cf6" alt="GitHub Forks" /></a>
   <a href="https://github.com/TechAaroorian/yuwbrndr/issues"><img src="https://img.shields.io/github/issues/TechAaroorian/yuwbrndr?style=flat-square&logo=github" alt="Open Issues" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/Tests-51%20Passed%20(Vitest)-10b981?style=flat-square" alt="Tests: 51 Passed (Vitest)" />
+  <img src="https://img.shields.io/badge/Tests-57%20Passed%20(Vitest)-10b981?style=flat-square" alt="Tests: 57 Passed (Vitest)" />
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square" alt="PRs Welcome" /></a>
 </p>
 
@@ -120,7 +120,7 @@ Open `http://localhost:5173/` in your browser.
 ## Testing & Quality Assurance
 
 ```bash
-# Run Vitest unit tests (51 tests across 8 files)
+# Run Vitest unit tests (57 tests across 9 files)
 npm test
 
 # Run deterministic engine demo

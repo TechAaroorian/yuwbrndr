@@ -30,6 +30,12 @@ import {
   MAX_SHARE_URL_LENGTH,
   ShareUrlError,
 } from './utils/shareUrl';
+import {
+  clearDraft,
+  hasShareHash,
+  loadDraft,
+  saveDraft,
+} from './utils/draftStorage';
 import { LayoutGuide } from './components/LayoutGuide';
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB max per file
@@ -63,9 +69,17 @@ async function copyShareUrl(url: string): Promise<void> {
 const MAX_ASSETS_COUNT = 5; // Max 5 uploaded assets in RAM
 
 export function App() {
-  const [documentMode, setDocumentMode] = useState<'design' | 'slides'>('design');
-  const [customCodeType, setCustomCodeType] = useState<'html' | 'canvas'>('html');
-  const [customCode, setCustomCode] = useState<string>(''); // Clean empty canvas on initial load!
+  const [initialDraft] = useState(() => {
+    if (typeof window === 'undefined' || hasShareHash(window.location.hash)) return null;
+    const draft = loadDraft();
+    if (!draft) return null;
+    const hasContent = draft.customCode.trim().length > 0 || draft.slides.length > 0;
+    return hasContent ? draft : null;
+  });
+
+  const [documentMode, setDocumentMode] = useState<'design' | 'slides'>(initialDraft?.documentMode ?? 'design');
+  const [customCodeType, setCustomCodeType] = useState<'html' | 'canvas'>(initialDraft?.customCodeType ?? 'html');
+  const [customCode, setCustomCode] = useState<string>(initialDraft?.customCode ?? ''); // Restores draft or starts clean!
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isEditorOpen, setIsEditorOpen] = useState(true);
   const [isLayoutGuideOpen, setIsLayoutGuideOpen] = useState(false);
@@ -143,8 +157,18 @@ export function App() {
     return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
   });
   const [autoFit, setAutoFit] = useState<boolean>(true); // Auto-arrange & fit canvas size by default
-  const [currentPreset, setCurrentPreset] = useState<AspectPreset>(ASPECT_PRESETS[0]);
+  const [currentPreset, setCurrentPreset] = useState<AspectPreset>(() => {
+    if (initialDraft) {
+      const matched = ASPECT_PRESETS.find((p) => p.id === initialDraft.presetId);
+      if (matched) return matched;
+    }
+    return ASPECT_PRESETS[0];
+  });
   const [currentTheme, setCurrentTheme] = useState<ColorTheme>(() => {
+    if (initialDraft) {
+      const matched = Object.values(COLOR_THEMES).find((th) => th.id === initialDraft.themeId);
+      if (matched) return matched;
+    }
     const isDark = appTheme === 'dark' || (appTheme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     return isDark ? COLOR_THEMES.midnight : COLOR_THEMES.minimalist;
   });
@@ -192,14 +216,20 @@ export function App() {
   const [isCapabilitiesOpen, setIsCapabilitiesOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isAiPromptOpen, setIsAiPromptOpen] = useState(false);
-  const [slides, setSlides] = useState<StudioSlide[]>([]);
-  const [activeSlideId, setActiveSlideId] = useState('');
+  const [slides, setSlides] = useState<StudioSlide[]>(() => initialDraft?.slides ?? []);
+  const [activeSlideId, setActiveSlideId] = useState(() => {
+    if (initialDraft && initialDraft.slides.length > 0) {
+      const matched = initialDraft.slides.find((s) => s.id === initialDraft.activeSlideId);
+      return matched ? matched.id : initialDraft.slides[0].id;
+    }
+    return '';
+  });
 
   const canvasRef = useRef<HTMLDivElement>(null);
-  const hasShownUsageNotice = useRef(false);
+  const hasShownUsageNotice = useRef(Boolean(initialDraft));
   const designDraftRef = useRef<{ code: string; codeType: 'html' | 'canvas' }>({
-    code: '',
-    codeType: 'html',
+    code: initialDraft?.customCode ?? '',
+    codeType: initialDraft?.customCodeType ?? 'html',
   });
 
   const handleCodeChange = (code: string) => {
@@ -394,6 +424,39 @@ export function App() {
       window.removeEventListener('hashchange', restoreFromHash);
     };
   }, []);
+
+  // Auto-save active draft to localStorage (debounced to keep typing fast).
+  useEffect(() => {
+    if (hasShareHash(window.location.hash)) return;
+
+    const timer = window.setTimeout(() => {
+      const hasContent = customCode.trim().length > 0 || slides.length > 0;
+      if (!hasContent) {
+        clearDraft();
+        return;
+      }
+
+      saveDraft({
+        documentMode,
+        customCodeType,
+        customCode,
+        presetId: currentPreset.id,
+        themeId: currentTheme.id,
+        slides,
+        activeSlideId,
+      });
+    }, 400);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    documentMode,
+    customCodeType,
+    customCode,
+    currentPreset.id,
+    currentTheme.id,
+    slides,
+    activeSlideId,
+  ]);
 
   useEffect(() => {
     const hasStartedCreating = customCode.trim().length > 0 || uploadedAssets.length > 0;
