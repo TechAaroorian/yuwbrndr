@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { AspectPreset, ColorTheme, ASPECT_PRESETS } from '../types/studio';
+import { AspectPreset, ColorTheme } from '../types/studio';
 import { CustomCodeCanvas } from './templates/custom/CustomCodeCanvas';
-import { Info, LayoutTemplate, ChevronRight, ChevronDown, Sparkles, Code2 } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 
 interface Props {
   currentPreset: AspectPreset;
@@ -32,9 +32,9 @@ export const CanvasViewport: React.FC<Props> = ({
   currentTheme,
   zoom,
   onZoomChange,
-  onManualZoom,
+  onManualZoom: _onManualZoom,
   fontScale,
-  onFontScaleChange,
+  onFontScaleChange: _onFontScaleChange,
   autoFit,
   onToggleAutoFit,
   canvasRef,
@@ -45,9 +45,9 @@ export const CanvasViewport: React.FC<Props> = ({
   onLoadSample,
   onTriggerUpload,
   onOpenPlatformGuide,
-  onSelectPreset,
+  onSelectPreset: _onSelectPreset,
   onOpenAiPrompt,
-  onOpenTemplates,
+  onOpenTemplates: _onOpenTemplates,
   onCopyPreviousSlide,
 }) => {
   const [showTip, setShowTip] = useState<boolean>(true);

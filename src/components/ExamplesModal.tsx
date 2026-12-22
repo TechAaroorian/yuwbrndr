@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, LayoutTemplate, Code2, Check, ArrowRight, Layers } from 'lucide-react';
+import { X, LayoutTemplate, ArrowRight } from 'lucide-react';
 import { CODE_PRESETS, CodePreset } from '../utils/codePresets';
 
 interface Props {

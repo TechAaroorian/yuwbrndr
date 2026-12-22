@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
-import { 
-  X, 
-  Smile, 
-  Copy, 
-  Check, 
-  Search, 
-  Code2, 
-  Sparkles,
-  ShieldCheck,
-  Terminal,
-  Flame,
-  Layers
+import {
+  X,
+  Smile,
+  Copy,
+  Check,
+  Search,
+  Code2
 } from 'lucide-react';
 import { STICKERS_CATALOG, StickerItem } from '../utils/stickersCatalog';
 

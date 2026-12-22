@@ -6,24 +6,20 @@ import { syntaxHighlighting, HighlightStyle } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { EditorView } from '@codemirror/view';
 import { linter, lintGutter, Diagnostic } from '@codemirror/lint';
-import { 
-  Code2, 
-  Bot,
-  Trash2, 
-  Copy, 
-  Check, 
-  AlignLeft, 
-  Maximize2, 
-  Minimize2, 
-  ZoomIn, 
-  ZoomOut, 
-  WrapText, 
-  PlusCircle, 
-  FolderOpen,
+import {
+  Trash2,
+  Copy,
+  Check,
+  AlignLeft,
+  Maximize2,
+  Minimize2,
+  ZoomIn,
+  ZoomOut,
+  WrapText,
+  PlusCircle,
   AlertCircle,
   CheckCircle2,
   ChevronRight,
-  ChevronLeft,
   Sparkles
 } from 'lucide-react';
 import { formatHtml } from '../utils/formatCode';
@@ -55,7 +51,7 @@ export const FullCodeEditor: React.FC<Props> = ({
   code,
   onChange,
   onClear,
-  onLoadSample,
+  onLoadSample: _onLoadSample,
   userImage,
   uploadedAssets = [],
   onInsertImage,

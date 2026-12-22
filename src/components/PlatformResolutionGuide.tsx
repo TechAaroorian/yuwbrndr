@@ -1,16 +1,12 @@
 import React from 'react';
-import { 
-  X, 
-  Sparkles, 
-  HelpCircle, 
-  ShieldAlert, 
-  CheckCircle, 
-  Maximize, 
-  Monitor, 
-  Smartphone,
+import {
+  X,
+  Sparkles,
+  ShieldAlert,
+  CheckCircle,
   Share2
 } from 'lucide-react';
-import { ASPECT_PRESETS, AspectPreset, PlatformType } from '../types/studio';
+import { ASPECT_PRESETS, AspectPreset } from '../types/studio';
 
 interface Props {
   isOpen: boolean;
